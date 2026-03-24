@@ -47,4 +47,40 @@ public class RentalService
 
         return 0;
     }
+    
+    public void SetEquipmentMaintenanceStatus(int equipmentId, bool isAvailable)
+    {
+        var equipment = _inventory.Find(e => e.Id == equipmentId) 
+                        ?? throw new Exception("Nie znaleziono sprzętu o takim ID.");
+        
+        equipment.IsAvailable = isAvailable;
+    }
+    
+    public List<Rental> GetActiveRentalsForUser(int userId)
+    {
+        return _rentals.Where(r => r.Renter.Id == userId && r.ReturnDate == null).ToList();
+    }
+    
+    public List<Rental> GetOverdueRentals()
+    {
+        return _rentals.Where(r => r.IsOverdue).ToList();
+    }
+    
+    public string GenerateSummaryReport()
+    {
+        int totalEquipment = _inventory.Count;
+        int availableCount = _inventory.Count(e => e.IsAvailable);
+        int activeRentals = _rentals.Count(r => r.ReturnDate == null);
+        int overdueCount = GetOverdueRentals().Count;
+
+        return $@"
+=== RAPORT STANU WYPOŻYCZALNI ===
+Łączna liczba sprzętu: {totalEquipment}
+Dostępnych egzemplarzy: {availableCount}
+Aktywnych wypożyczeń:   {activeRentals}
+W tym przeterminowanych: {overdueCount}
+=================================";
+    }
+    
+    
 }
